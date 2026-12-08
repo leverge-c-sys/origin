@@ -1,0 +1,42 @@
+version: '3.4'
+services:
+ # Nginx Service
+ figaro1:
+   image: nginx:alpine
+   restart: unless-stopped
+   tty: true
+   expose:
+    - "80"
+   networks:
+    - traefik
+   labels:
+    - "traefik.enable=true"
+    - "traefik.docker.network=traefik_webgateway"
+    - "traefik.http.routers.figaro1.rule=Host(`figaro.localhost`)"
+    - "traefik.http.routers.figaro1.entrypoints=web"
+    - "traefik.http.services.figaro1.loadbalancer.server.port=80"
+
+   volumes:
+    - ./indexF1.html:/usr/share/nginx/html/index.html
+
+  # Nginx Service Gorafi
+ gorafi:
+    image: nginx:alpine
+    restart: unless-stopped
+    tty: true
+    expose:
+      - "80"
+    networks:
+      - traefik
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=traefik_webgateway"
+      - "traefik.http.routers.gorafi.rule=Host(`gorafi.localhost`)"
+      - "traefik.http.routers.gorafi.entrypoints=web"
+      - "traefik.http.services.gorafi.loadbalancer.server.port=80"
+    volumes:
+      - ./indexG1.html:/usr/share/nginx/html/index.html
+networks:
+  traefik:
+    external:
+      name: traefik_webgateway
